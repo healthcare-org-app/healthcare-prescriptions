@@ -1,0 +1,15 @@
+name: prescriptions-service
+port: 8501
+lang: python
+description: "prescriptions-service \u2014 domain: pharmacy"
+http_deps:
+- patients-service
+- providers-service
+- drug-interactions-service
+- formulary-service
+- notifications-service
+- audit-log-service
+publishes:
+- prescription.issued
+- audit.event
+subscribes: []
