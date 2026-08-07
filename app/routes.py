@@ -70,6 +70,33 @@ def build_blueprint(svc) -> Blueprint:
     def create_record():
         payload = request.get_json(silent=True) or {}
         payload.pop("id", None)
+        if payload.get('patient_id'):
+            _peer = clients.get('patients-service')
+            if _peer:
+                try:
+                    payload['patient_snapshot'] = json_or_raise(
+                        _peer.get(f"/api/patients/" + str(payload['patient_id']))
+                    )
+                except ServiceUnavailable as _e:
+                    payload['patient_warn'] = str(_e)
+        if payload.get('prescriber_id'):
+            _peer = clients.get('providers-service')
+            if _peer:
+                try:
+                    payload['prescriber_snapshot'] = json_or_raise(
+                        _peer.get(f"/api/providers/" + str(payload['prescriber_id']))
+                    )
+                except ServiceUnavailable as _e:
+                    payload['prescriber_warn'] = str(_e)
+        if payload.get('drug'):
+            _peer = clients.get('drug-interactions-service')
+            if _peer:
+                try:
+                    payload['interactions_snapshot'] = json_or_raise(
+                        _peer.get(f"/api/drug_interactions/" + str(payload['drug']))
+                    )
+                except ServiceUnavailable as _e:
+                    payload['interactions_warn'] = str(_e)
         row = db.query_one(
             f"INSERT INTO {TABLE} (data) VALUES (%s) RETURNING *",
             (Json(payload),),
