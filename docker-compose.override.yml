@@ -1,7 +1,7 @@
 services:
   prescriptions-service:
     build: .
-    container_name: ${NAME_UNDERSCORE}
+    container_name: prescriptions_service
     depends_on:
       postgres:
         condition: service_healthy
